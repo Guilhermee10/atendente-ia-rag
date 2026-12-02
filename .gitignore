@@ -7,3 +7,4 @@ venv/
 # arquivos gerados pelo Python
 __pycache__/
 *.pyc
+db.sqlite3
