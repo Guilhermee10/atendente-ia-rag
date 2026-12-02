@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Atendente Loja Fit</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+        form { display: flex; gap: 8px; }
+        input[type=text] { flex: 1; padding: 10px; font-size: 16px; }
+        button { padding: 10px 16px; font-size: 16px; }
+        .pergunta { margin-top: 24px; color: #555; }
+        .resposta { background: #f3f4f6; padding: 16px; border-radius: 8px; }
+        .fontes { font-size: 13px; color: #666; }
+    </style>
+</head>
+<body>
+    <h1>Atendente Loja Fit</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.pergunta }}
+        <button type="submit">Perguntar</button>
+    </form>
+    {{ form.pergunta.errors }}
+
+    {% if resposta %}
+        <p class="pergunta"><strong>Você:</strong> {{ pergunta }}</p>
+        <div class="resposta">{{ resposta|linebreaks }}</div>
+        {% if trechos %}
+            <div class="fontes">
+                <p>Fontes usadas:</p>
+                <ul>
+                    {% for nota, texto in trechos %}
+                        <li>{{ nota|floatformat:3 }} · {{ texto }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endif %}
+</body>
+</html>
