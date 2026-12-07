@@ -37,6 +37,13 @@ def consultar_produto(nome: str) -> dict:
         }
     return produto
 
+def formatar_reais(valor):
+    """1234.5 -> 'R$ 1.234,50' (padrão brasileiro)."""
+    texto = f"{valor:,.2f}"                     # '1,234.50' (padrão americano)
+    texto = texto.replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {texto}"
+
+
 def calcular_total(produtos: list[str], quantidades: list[int]) -> dict:
     """Calcula o valor total, em reais, de uma compra com um ou mais produtos.
 
@@ -64,9 +71,20 @@ def calcular_total(produtos: list[str], quantidades: list[int]) -> dict:
                 "erro": True,
                 "mensagem": f"Produto '{nome}' não encontrado. Use listar_produtos() para ver os nomes.",
             }
+        if produto["estoque"] < qtd:
+            return {
+                "erro": True,
+                "mensagem": (
+                    f"Estoque insuficiente para '{nome}': pedido {qtd}, "
+                    f"disponível {produto['estoque']}. Informe o cliente e "
+                    "recalcule o total sem esse item, se ele quiser."
+                ),
+            }
         total += produto["preco"] * qtd
+        
 
-    return {"erro": False, "total": round(total, 2)}
+    total = round(total, 2)
+    return {"erro": False, "total": total, "total_formatado": formatar_reais(total)}
 
 
 SYSTEM_PROMPT = """

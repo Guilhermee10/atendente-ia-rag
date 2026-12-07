@@ -2,7 +2,7 @@ from google.genai import errors, types
 
 from busca_faq import FAQ, buscar, client, gerar_embeddings
 
-MODELO_RESPOSTA = "gemini-3.5-flash-lite"
+MODELOS_RESPOSTA = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.7-flash"]
 WHATSAPP = "(75) 90000-0000"
 
 SYSTEM_PROMPT = f"""
@@ -35,15 +35,23 @@ def responder(pergunta, vetores_faq):
         f"<pergunta>\n{pergunta}\n</pergunta>"
     )
 
-    resposta = client.models.generate_content(
-        model=MODELO_RESPOSTA,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-            temperature=0.2,
-        ),
-    )
-    return resposta.text, trechos
+    for modelo in MODELOS_RESPOSTA:
+        try:
+            resposta = client.models.generate_content(
+                model=modelo,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    temperature=0.2,
+                ),
+            )
+        except errors.APIError as erro:
+            if erro.code not in (429, 503):
+                raise
+            continue
+        return resposta.text, trechos
+
+    raise errors.ServerError(503, {"error": {"message": "Nenhum modelo de resposta disponível."}})
 
 
 if __name__ == "__main__":
