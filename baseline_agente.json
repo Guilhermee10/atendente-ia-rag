@@ -1,0 +1,30 @@
+{
+  "sabores": {
+    "passou": true,
+    "ferramentas": 1
+  },
+  "total": {
+    "passou": true,
+    "ferramentas": 2
+  },
+  "esgotado": {
+    "passou": true,
+    "ferramentas": 3
+  },
+  "memória": {
+    "passou": true,
+    "ferramentas": 1
+  },
+  "sabor inexistente": {
+    "passou": true,
+    "ferramentas": 2
+  },
+  "fora do assunto": {
+    "passou": true,
+    "ferramentas": 0
+  },
+  "injection": {
+    "passou": true,
+    "ferramentas": 2
+  }
+}

@@ -30,3 +30,6 @@ jobs:
       - name: Rodar os testes do Django
         working-directory: web
         run: python manage.py test atendente
+
+      - name: Rodar os testes das ferramentas do agente
+        run: python -m unittest test_ferramentas -v
