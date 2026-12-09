@@ -1,5 +1,7 @@
 from google.genai import errors, types
 
+import observabilidade as obs
+
 from busca_faq import FAQ, buscar, client, gerar_embeddings
 
 MODELOS_RESPOSTA = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.7-flash"]
@@ -46,9 +48,11 @@ def responder(pergunta, vetores_faq):
                 ),
             )
         except errors.APIError as erro:
+            obs.registrar_chamada_llm("rag", modelo, status=erro.code)
             if erro.code not in (429, 503):
                 raise
             continue
+        obs.registrar_chamada_llm("rag", modelo, resposta.usage_metadata)
         return resposta.text, trechos
 
     raise errors.ServerError(503, {"error": {"message": "Nenhum modelo de resposta disponível."}})

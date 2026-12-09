@@ -1,6 +1,8 @@
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
+
+import observabilidade as obs
 from busca_faq import FAQ, buscar, gerar_embeddings
 from atendente_tools import calcular_total, consultar_produto, listar_produtos
 
@@ -62,6 +64,7 @@ CONFIG = types.GenerateContentConfig(
 
 # Ingrediente 5: o formatador de observações (erro vira texto, nunca crash)
 def executar_ferramenta(nome, argumentos):
+    obs.registrar_ferramenta(nome)
     funcao = FERRAMENTAS.get(nome)
     if funcao is None:
         return {"erro": True, "mensagem": f"Ferramenta '{nome}' não existe. Disponíveis: {list(FERRAMENTAS)}"}
@@ -78,10 +81,12 @@ def chamar_modelo(historico):
                 model=modelo, contents=historico, config=CONFIG
             )
         except errors.APIError as erro:
+            obs.registrar_chamada_llm("agente", modelo, status=erro.code)
             if erro.code not in (429, 503):
                 raise
             print(f"   ⚠️  {modelo} indisponível ({erro.code}), tentando o próximo...")
             continue
+        obs.registrar_chamada_llm("agente", modelo, resposta.usage_metadata)
         print(f"   🤖 {modelo}")
         return resposta
     raise errors.ServerError(503, {"error": {"message": "Nenhum modelo disponível."}})
