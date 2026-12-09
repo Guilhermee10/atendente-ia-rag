@@ -33,3 +33,16 @@ jobs:
 
       - name: Rodar os testes das ferramentas do agente
         run: python -m unittest test_ferramentas -v
+
+      - name: Rodar os testes das ferramentas e da privacidade
+        run: python -m unittest test_ferramentas test_privacidade -v
+
+  segredos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

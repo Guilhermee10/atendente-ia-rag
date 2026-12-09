@@ -10,6 +10,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from privacidade import mascarar
+
 ARQUIVO_LOG = Path("logs") / "atendimentos.jsonl"
 
 # O atendimento em andamento. Funciona porque o terminal atende uma pessoa
@@ -25,7 +27,7 @@ def iniciar(pergunta):
     _atual = {
         "id": uuid.uuid4().hex[:8],
         "momento": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "pergunta": pergunta,
+        "pergunta": mascarar(pergunta),   # nunca grava dados pessoais no log
         "rota": None,
         "cache": None,
         "chamadas_llm": [],

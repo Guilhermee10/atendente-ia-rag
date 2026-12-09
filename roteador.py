@@ -4,6 +4,7 @@ from google.genai import errors, types
 from pydantic import BaseModel
 
 import observabilidade as obs
+from privacidade import Mascarador
 from agente import VETORES_FAQ, client, rodar_agente
 from cache_semantico import CacheSemantico
 from rag import WHATSAPP
@@ -95,15 +96,24 @@ def atender(pergunta, historico):
 
 if __name__ == "__main__":
     historico = []
+    mascarador = Mascarador()   # um por conversa: guarda os dados reais só na memória
     while True:
         pergunta = input("\nVocê: ").strip()
         if not pergunta:
             continue
         if pergunta.lower() == "sair":
             break
-        obs.iniciar(pergunta)
+
+        # Daqui para frente (IA, histórico, cache e log), só circula a versão mascarada
+        pergunta_segura = mascarador.mascarar(pergunta)
+        if pergunta_segura != pergunta:
+            print(f"   🔒 mascarado: {pergunta_segura}")
+
+        obs.iniciar(pergunta_segura)
         try:
-            print(f"\nAtendente: {atender(pergunta, historico)}")
+            resposta = atender(pergunta_segura, historico)
+            # Só a resposta que volta para o PRÓPRIO cliente recebe os dados reais de volta
+            print(f"\nAtendente: {mascarador.desmascarar(resposta)}")
         except errors.APIError as erro:
             obs.anotar(erro=erro.code)
             if erro.code not in (429, 503):
